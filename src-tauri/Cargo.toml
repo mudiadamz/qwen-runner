@@ -1,0 +1,40 @@
+[package]
+name = "qwen-runner"
+version = "0.1.0"
+description = "Desktop UI for running Qwen models on OpenRouter"
+authors = ["adam"]
+edition = "2021"
+
+[lib]
+# The `_lib` suffix keeps the lib name from colliding with the bin name on Windows.
+name = "qwen_runner_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# reqwest 0.13: default-tls is rustls (changed from native-tls in 0.12).
+# `stream` gives us Response::bytes_stream for SSE.
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "default-tls", "http2", "system-proxy"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "macros"] }
+futures-util = "0.3"
+
+# keyring 4 delegates to keyring-core + per-platform stores; the default `v1`
+# feature pulls in windows-native-keyring-store and re-exports Entry at the root.
+keyring = "4"
+
+# For encoding image/PDF attachments as base64 data URIs.
+base64 = "0.22"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
